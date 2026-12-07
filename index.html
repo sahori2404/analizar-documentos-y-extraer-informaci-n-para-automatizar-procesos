@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DocuSS 3D · Prototipo de servicio social UMB</title>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<nav>
+  <b>◆ Docu<span class="grad">SS</span> 3D</b>
+  <div class="links"><a href="#proceso">Proceso</a><a href="#analizador">Analizador</a><a href="#expedientes">Expedientes</a><a href="#calculadora">Calculadora</a></div>
+</nav>
+
+<header>
+  <canvas id="scene" aria-label="Animación 3D de documentos siendo analizados. Arrastra para girar."></canvas>
+  <div class="hero">
+    <span class="tag">Prototipo de proyecto · Servicio social UMB</span>
+    <h1>Del documento al <span class="grad">expediente automático</span></h1>
+    <p>Carga solicitudes, constancias, cartas e informes. El sistema extrae los datos, revisa los requisitos y te dice qué le falta a cada prestador.</p>
+    <div class="row">
+      <a class="btn main" href="#analizador">Analizar documentos</a>
+      <button class="btn" id="heroDemo">Ver demostración</button>
+    </div>
+    <p style="font-size:.8rem;margin-top:16px">Arrastra la escena para girarla · Haz clic para lanzar un escaneo</p>
+  </div>
+</header>
+
+<section id="proceso">
+  <h2>Flujo <span class="grad">automatizado</span></h2>
+  <p class="sub">Cuatro pasos que sustituyen la captura manual. La decisión final siempre la toma el personal responsable.</p>
+  <div class="flow">
+    <article class="card tilt"><div class="num">1</div><h3>Lectura</h3><p class="d">PDF, Word, texto o fotografía (con reconocimiento óptico de caracteres).</p></article>
+    <article class="card tilt"><div class="num">2</div><h3>Extracción</h3><p class="d">Tipo de documento, nombre, matrícula, CURP, carrera, fechas, horas y más.</p></article>
+    <article class="card tilt"><div class="num">3</div><h3>Validación</h3><p class="d">50 % de créditos, 480 horas y entre 6 meses y 2 años de duración.</p></article>
+    <article class="card tilt"><div class="num">4</div><h3>Seguimiento</h3><p class="d">Expediente por matrícula, pendientes, aviso al estudiante y reporte CSV.</p></article>
+  </div>
+</section>
+
+<section id="analizador">
+  <h2>Analizador de <span class="grad">documentos</span></h2>
+  <p class="sub">Los archivos se procesan en tu navegador y no se envían a ningún servidor. Revisa los datos extraídos antes de guardarlos.</p>
+  <div class="grid2">
+    <div class="card">
+      <div id="drop" tabindex="0" role="button"><span class="ico">📄</span><br><b>Arrastra un archivo o haz clic</b><br><small>PDF · DOCX · TXT · JPG · PNG</small></div>
+      <input type="file" id="file" accept=".pdf,.docx,.txt,image/png,image/jpeg" hidden>
+      <label for="raw">O pega aquí el texto del documento</label>
+      <textarea id="raw" placeholder="Nombre: ...&#10;Matrícula: ..."></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn main" id="run">⚡ Extraer información</button>
+        <select id="demo" style="width:auto" aria-label="Documentos de ejemplo">
+          <option value="">Ejemplos ficticios…</option>
+          <option value="0">Solicitud de inscripción</option>
+          <option value="1">Constancia de créditos</option>
+          <option value="2">Carta de aceptación</option>
+          <option value="3">Caso con errores</option>
+        </select>
+      </div>
+      <div class="status" id="status" aria-live="polite"></div>
+    </div>
+    <div class="card">
+      <div class="scanwrap" id="scanwrap"><div class="viewer" id="viewer">La vista previa aparecerá aquí, con los datos detectados resaltados.</div></div>
+      <form id="form">
+        <div class="fields" id="fields"></div>
+        <button class="btn main" style="margin-top:14px;width:100%">Guardar en expediente</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="expedientes">
+  <h2>Tablero de <span class="grad">expedientes</span></h2>
+  <p class="sub">Los documentos con la misma matrícula se unen en un solo expediente. Los datos se borran al cerrar la página: exporta antes de salir.</p>
+  <div class="stats">
+    <div class="card"><strong id="sT">0</strong>Expedientes</div>
+    <div class="card"><strong id="sD">0</strong>Documentos</div>
+    <div class="card"><strong id="sB" class="bad">0</strong>Con observaciones</div>
+    <div class="card"><strong id="sL" class="ok">0</strong>Completos</div>
+  </div>
+  <div class="row" style="margin-bottom:18px">
+    <input id="search" placeholder="Buscar por nombre o matrícula" aria-label="Buscar" style="max-width:320px">
+    <button class="btn" id="csv">⬇ Exportar CSV</button>
+    <button class="btn" id="json">⬇ Exportar JSON</button>
+  </div>
+  <div id="list"></div>
+</section>
+
+<section id="calculadora">
+  <h2>Calculadora de <span class="grad">término</span></h2>
+  <p class="sub">Estima cuándo se completan las horas, de lunes a viernes y respetando el mínimo de 6 meses. No descuenta días festivos ni vacaciones.</p>
+  <div class="card">
+    <div class="calc">
+      <div><label for="cI">Fecha de inicio</label><input type="date" id="cI" value="2027-01-11"></div>
+      <div><label for="cH">Horas por día</label><input type="number" id="cH" min="1" max="8" value="4"></div>
+      <div><label for="cT">Horas totales (mínimo 480)</label><input type="number" id="cT" min="480" value="480"></div>
+    </div>
+    <p class="big" id="cR" aria-live="polite"></p>
+  </div>
+</section>
+
+<footer>
+  <p><b>Prototipo académico. No es un sitio ni un sistema oficial de la Universidad Mexiquense del Bicentenario.</b></p>
+  <p>Reglas basadas en el <a href="http://www.tese.edu.mx/documentos2004/15520_LQNXSKX.pdf" target="_blank" rel="noopener">Reglamento del Servicio Social del Estado de México</a> (arts. 16, 18, 23, 30, 31 y 44). Enfermería y Nutrición tienen reglamento propio y requieren revisión manual.</p>
+</footer>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
